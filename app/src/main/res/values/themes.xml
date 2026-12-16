@@ -5,4 +5,13 @@
         <item name="android:statusBarColor">#121212</item>
         <item name="android:windowBackground">#121212</item>
     </style>
+
+    <!-- ☀️ (16-dic-2026) Pantalla de inicio en MODO CLARO: fondo blanco desde el primer instante, con el mismo ícono.
+         La app la elige sola al cambiar de modo (MainActivity · SPLASH_FOLLOWS_MODE). En modo oscuro se usa la de
+         siempre (fondo oscuro). -->
+    <style name="Theme.CumulusIA.SplashLight" parent="Theme.CumulusIA">
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+    </style>
 </resources>
