@@ -4,6 +4,9 @@
     <!-- Permisos de Audio -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- 🔒 (17-dic-2026) Bloquear con huella: pedir la huella o el PIN del teléfono (no guarda la huella) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- Permisos de Conectividad y Red necesarios para ElevenLabs y APIs externas -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -102,3 +105,4 @@
     </application>
 
 </manifest>
+
