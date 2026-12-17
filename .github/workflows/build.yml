@@ -459,6 +459,49 @@ jobs:
           path: ${{ github.workspace }}/repo/app/build/outputs/bundle/release/*.aab
           if-no-files-found: ignore
 
+      # 📏 (17-dic-2026) Cuánto BAJARÍA de Google Play un teléfono como el tuyo (arm64, Android 14+). Lo calcula
+      #    bundletool, la herramienta oficial de Google (casi igual que Play Console). El límite de Google Play es
+      #    200 MB para la parte base. El resultado sale en «Annotations» arriba del todo (aviso amarillo si pasa de 200).
+      #    Nunca hace fallar el build (continue-on-error). Para quitarlo: borra este paso o pon MEDIR_TAMANO: "no".
+      - name: Medir el tamaño de descarga en Google Play (bundletool)
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}/repo
+        env:
+          MEDIR_TAMANO: "si"
+        run: |
+          set +e
+          if [ "$MEDIR_TAMANO" != "si" ]; then echo "Medición apagada."; exit 0; fi
+          AAB=$(ls app/build/outputs/bundle/release/*.aab 2>/dev/null | head -n 1)
+          if [ -z "$AAB" ]; then echo "No hay AAB (sin llave de firma): no se mide."; exit 0; fi
+          echo "AAB: $AAB ($(du -h "$AAB" | cut -f1))"
+          URL=$(curl -sL https://api.github.com/repos/google/bundletool/releases/latest | grep -o 'https://[^"]*bundletool-all-[^"]*\.jar' | head -n 1)
+          [ -z "$URL" ] && URL="https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar"
+          echo "bundletool: $URL"
+          curl -sL --retry 3 -o /tmp/bundletool.jar "$URL"
+          if [ ! -s /tmp/bundletool.jar ]; then echo "::warning::No se pudo bajar bundletool: no se midió el tamaño."; exit 0; fi
+          JAVA=$(command -v java || echo "$JAVA_HOME/bin/java")
+          cat > /tmp/device.json <<'JSON'
+          {"supportedAbis":["arm64-v8a"],"supportedLocales":["es-ES"],"screenDensity":480,"sdkVersion":34}
+          JSON
+          "$JAVA" -jar /tmp/bundletool.jar build-apks --bundle="$AAB" --output=/tmp/cumulus.apks --overwrite \
+            --device-spec=/tmp/device.json > /tmp/bt.log 2>&1
+          if [ ! -s /tmp/cumulus.apks ]; then tail -n 20 /tmp/bt.log; echo "::warning::bundletool no pudo armar los APK: no se midió el tamaño."; exit 0; fi
+          echo "--- Total que baja el teléfono (bytes) ---"
+          "$JAVA" -jar /tmp/bundletool.jar get-size total --apks=/tmp/cumulus.apks --device-spec=/tmp/device.json | tee /tmp/size_total.csv
+          echo "--- Solo la parte base (bytes) ---"
+          "$JAVA" -jar /tmp/bundletool.jar get-size total --apks=/tmp/cumulus.apks --device-spec=/tmp/device.json --modules=base | tee /tmp/size_base.csv
+          BASE=$(tail -n 1 /tmp/size_base.csv | cut -d, -f2)
+          TOTAL=$(tail -n 1 /tmp/size_total.csv | cut -d, -f2)
+          [ -z "$BASE" ] && BASE=$TOTAL
+          BASE_MB=$(awk -v b="$BASE" 'BEGIN{printf "%.1f", b/1048576}')
+          TOTAL_MB=$(awk -v b="$TOTAL" 'BEGIN{printf "%.1f", b/1048576}')
+          echo "Descarga en un teléfono arm64 con Android 14: base $BASE_MB MB · total $TOTAL_MB MB (límite de Google Play: 200 MB la base)"
+          if awk -v b="$BASE" 'BEGIN{exit !(b > 200*1048576)}'; then
+            echo "::warning::📏 Google Play: la parte base bajaría $BASE_MB MB y el límite es 200 MB. Hay que achicarla antes de publicar."
+          else
+            echo "::notice::📏 Google Play: un teléfono arm64 bajaría $BASE_MB MB (límite 200 MB). ✅ Cabe."
+          fi
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
