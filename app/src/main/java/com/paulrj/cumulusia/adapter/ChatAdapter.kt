@@ -375,6 +375,12 @@ class ChatAdapter(
     private class OpenLinkSpan(val url: String) : android.text.style.ClickableSpan() {
         override fun onClick(widget: View) {
             val ctx = widget.context
+            // ▶️ (17-dic-2026, YtMiniPlayer.YT_IN_APP) un video de YouTube se ve DENTRO de Cumulus, en una miniatura
+            //    (los demás enlaces —búsquedas, transporte, vuelos, fuentes…— se abren como siempre)
+            var c: android.content.Context? = ctx
+            while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+            val act = c as? android.app.Activity
+            if (act != null && runCatching { com.paulrj.cumulusia.ui.YtMiniPlayer.tryOpen(act, url) }.getOrDefault(false)) return
             try {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (t: Throwable) {
