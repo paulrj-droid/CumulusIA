@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 📺🔊 (18-dic-2026) el video de YouTube de la miniatura del sistema sigue sonando con la pantalla apagada (YT_BG_PLAY) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- 📍 Ubicación (exacta o aproximada, la eliges tú): búsquedas en internet con tu comuna (micros, vuelos, empleos, cines,
          comida, hoteles, farmacias, arriendos, autos, el cielo…). Se pide solo al usarla, nunca en segundo plano -->
@@ -97,6 +99,26 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- 📺 (18-dic-2026, YT_SYSTEM_PIP) el video de YouTube en la miniatura del sistema (como la app de YouTube):
+             encima del teclado y de otras apps. Va en su propia «tarea» para que Cumulus siga detrás. -->
+        <activity
+            android:name=".ui.YtPipActivity"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.paulrj.cumulusia.ytpip"
+            android:excludeFromRecents="true"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode|density"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- 🔊 (18-dic-2026, YT_BG_PLAY) el aviso «Video de YouTube» mientras suena la miniatura del sistema -->
+        <service
+            android:name=".ui.YtPlayService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- Actividad temporal para mostrar errores/crashes en pantalla -->
         <activity
             android:name=".CrashActivity"
@@ -105,4 +127,3 @@
     </application>
 
 </manifest>
-
