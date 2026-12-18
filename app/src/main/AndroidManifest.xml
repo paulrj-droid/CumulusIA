@@ -3,6 +3,8 @@
 
     <!-- Permisos de Audio -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 🎙️☁️ (18-dic-2026) Voz en vivo (Gemini Live): poner el audio en modo «llamada por parlante» para quitar el eco -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- 🔒 (17-dic-2026) Bloquear con huella: pedir la huella o el PIN del teléfono (no guarda la huella) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
