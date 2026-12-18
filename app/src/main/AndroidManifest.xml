@@ -20,7 +20,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 📺🔊 (18-dic-2026) el video de YouTube de la miniatura del sistema sigue sonando con la pantalla apagada (YT_BG_PLAY) -->
+    <!-- (18-dic-2026: desactivado junto con YT_BG_PLAY = false; para volver a prenderlo, quitar estos <!- - - -> )
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    -->
 
     <!-- 📍 Ubicación (exacta o aproximada, la eliges tú): búsquedas en internet con tu comuna (micros, vuelos, empleos, cines,
          comida, hoteles, farmacias, arriendos, autos, el cielo…). Se pide solo al usarla, nunca en segundo plano -->
@@ -114,10 +116,12 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <!-- 🔊 (18-dic-2026, YT_BG_PLAY) el aviso «Video de YouTube» mientras suena la miniatura del sistema -->
+        <!-- (18-dic-2026: desactivado junto con YT_BG_PLAY = false)
         <service
             android:name=".ui.YtPlayService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        -->
 
         <!-- Actividad temporal para mostrar errores/crashes en pantalla -->
         <activity
