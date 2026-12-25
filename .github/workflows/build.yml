@@ -52,15 +52,31 @@ jobs:
           apt-get install -y --no-install-recommends nodejs ca-certificates git curl unzip g++ python3 openssl
           python3 --version || echo "python3 no disponible"
           if ! apt-get install -y --no-install-recommends openjdk-17-jdk-headless; then
-            echo "openjdk-17 no disponible via apt, instalando Temurin 17 manualmente..."
+            # (24-dic-2026, entrega 808) Java 17 de Amazon Corretto (gratis), en vez de Temurin/Adoptium: ese dia su sitio
+            # estaba caido y tuvo un problema de seguridad. Ahora se REVISA el archivo (sha256) y se reintenta solo.
+            echo "openjdk-17 no disponible via apt, instalando Amazon Corretto 17..."
             ARCH=$(dpkg --print-architecture)
             case "$ARCH" in
               amd64) JDK_ARCH="x64" ;;
               arm64) JDK_ARCH="aarch64" ;;
               *) echo "Arquitectura no soportada: $ARCH"; exit 1 ;;
             esac
-            echo "Arquitectura detectada: $ARCH -> descargando JDK para $JDK_ARCH"
-            curl -sL -o /tmp/jdk17.tar.gz "https://api.adoptium.net/v3/binary/latest/17/ga/linux/${JDK_ARCH}/jdk/hotspot/normal/eclipse"
+            JDK_FILE="amazon-corretto-17-${JDK_ARCH}-linux-jdk.tar.gz"
+            JDK_OK=0
+            for TRY in 1 2 3 4 5; do
+              echo "Descargando $JDK_FILE (intento $TRY de 5)"
+              if curl -fsSL --connect-timeout 30 --max-time 600 -o /tmp/jdk17.tar.gz "https://corretto.aws/downloads/latest/$JDK_FILE"; then
+                WANT=$(curl -fsSL --connect-timeout 30 --max-time 60 "https://corretto.aws/downloads/latest_sha256/$JDK_FILE" | tr -d '[:space:]' | cut -c1-64) || WANT=""
+                GOT=$(sha256sum /tmp/jdk17.tar.gz | cut -d' ' -f1)
+                if [ "${#WANT}" -eq 64 ] && [ "$WANT" = "$GOT" ]; then JDK_OK=1; echo "Java verificado: $GOT"; break; fi
+                echo "El archivo no coincide con su codigo de verificacion (esperado: $WANT, bajado: $GOT)"
+              fi
+              sleep "${JDK_WAIT:-15}"
+            done
+            if [ "$JDK_OK" -ne 1 ]; then
+              echo "::error::No se pudo bajar Java 17 verificado de Amazon Corretto. No es falla de la app: intenta de nuevo mas tarde."
+              exit 1
+            fi
             mkdir -p /opt/jdk17
             tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
             echo "JAVA_HOME=/opt/jdk17" >> "$GITHUB_ENV"
