@@ -17,6 +17,10 @@
         <exclude domain="file" path="chat_media" />
         <exclude domain="file" path="entregas" />
         <exclude domain="file" path="avatar_lib" />
+        <!-- (891) Fotos y huellas de tu cara, copias de tus documentos de la nube y la clave de ElevenLabs: nunca a Google -->
+        <exclude domain="file" path="user_id" />
+        <exclude domain="file" path="cloud_work" />
+        <exclude domain="sharedpref" path="CumulusElevenKey.xml" />
         <exclude domain="sharedpref" path="CumulusCloudAi.xml" />
         <exclude domain="sharedpref" path="geniex_guard.xml" />
     </cloud-backup>
