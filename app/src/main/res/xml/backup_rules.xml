@@ -17,6 +17,11 @@
     <exclude domain="file" path="chat_media" />
     <exclude domain="file" path="entregas" />
     <exclude domain="file" path="avatar_lib" />
+    <!-- (891) Fotos y huellas de tu cara, y las copias de tus documentos con las que trabaja la nube: solo en este teléfono -->
+    <exclude domain="file" path="user_id" />
+    <exclude domain="file" path="cloud_work" />
+    <!-- (891) Clave de ElevenLabs -->
+    <exclude domain="sharedpref" path="CumulusElevenKey.xml" />
     <!-- Claves de la IA en la nube (cifradas solo para este teléfono) y el guardián de la NPU de este teléfono -->
     <exclude domain="sharedpref" path="CumulusCloudAi.xml" />
     <exclude domain="sharedpref" path="geniex_guard.xml" />
