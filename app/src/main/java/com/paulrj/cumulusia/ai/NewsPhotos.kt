@@ -55,6 +55,25 @@ object NewsPhotos {
         return out
     }
 
+    // 🔗 (893) Cada noticia lleva su propio enlace, para leerla completa en el diario:  «🔗 Leer la noticia: https://news.google.com/…»
+    //    (en el chat se ve solo «🔗 Leer la noticia», tocable: la dirección de Google es larguísima)
+    const val LINK_LABEL = "Leer la noticia"
+    private val linkUrlRx = Regex("<link>\\s*(?:<!\\[CDATA\\[)?\\s*(https://news\\.google\\.com/[^\\s<\\]]+)")
+    private val linkLineRx = Regex("^[ \\t]*🔗 (.{1,60}?)[ ]?[:：][ ]?(https://news\\.google\\.com/\\S+)[ \\t]*$")
+    private val dropRx = Regex("\\n?[ \\t]*🔗 [^\\n]{1,70}https://news\\.google\\.com/\\S+")
+
+    /** El enlace de una noticia de la lista de Google Noticias. */
+    fun linkOf(item: String): String? = linkUrlRx.find(item)?.groupValues?.get(1)?.replace("&amp;", "&")
+        ?: idOf(item)?.let { "https://news.google.com/rss/articles/$it?oc=5" }
+
+    fun linkLine(label: String, url: String): String = "   🔗 $label: $url"
+
+    /** ¿Esta línea es el enlace de una noticia? → (lo que se lee, la dirección) */
+    fun readLink(line: String): Pair<String, String>? = linkLineRx.find(line)?.let { it.groupValues[1].trim() to it.groupValues[2] }
+
+    /** El texto sin esos enlaces: para la voz (no leer «leer la noticia» 15 veces) y para la memoria de la IA (ocupaban todo el contexto). */
+    fun withoutLinks(text: String): String = if (!text.contains("https://news.google.com/")) text else dropRx.replace(text, "")
+
     private val murlRx = Regex("murl&quot;:&quot;(https?://.+?)&quot;(?:,&quot;turl&quot;:&quot;(https?://.+?)&quot;)?")
 
     /** Bing Imágenes: (la foto original, su copia chica en Bing por si el sitio original no la entrega). */
