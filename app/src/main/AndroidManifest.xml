@@ -20,6 +20,8 @@
     <!-- Descargas en segundo plano con progreso en la barra de notificaciones -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 🎙️⏳ (30-dic-2026, entrega 927) la voz de la IA de la nube sigue al minimizar Cumulus (con su aviso arriba) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 📺🔊 (18-dic-2026) el video de YouTube de la miniatura del sistema sigue sonando con la pantalla apagada (YT_BG_PLAY) -->
     <!-- (18-dic-2026: desactivado junto con YT_BG_PLAY = false; para volver a prenderlo, quitar estos <!- - - -> )
@@ -103,6 +105,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- 🎙️⏳ (30-dic-2026, entrega 927) la voz de la IA de la nube sigue al minimizar; si cierras Cumulus del todo, se apaga al tiro -->
+        <service
+            android:name=".manager.VoiceKeepService"
+            android:exported="false"
+            android:stopWithTask="true"
+            android:foregroundServiceType="microphone" />
         <!-- 📺 (18-dic-2026, YT_SYSTEM_PIP) el video de YouTube en la miniatura del sistema (como la app de YouTube):
              encima del teclado y de otras apps. Va en su propia «tarea» para que Cumulus siga detrás. -->
         <activity
